@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using System.Text;
 using Avalonia;
 using Avalonia.Automation;
@@ -36,6 +37,7 @@ public sealed partial class MainWindow : Window
     protected override void OnOpened(EventArgs e)
     {
         base.OnOpened(e);
+        RemoveNativeFrameHighlight();
         SsidInput.Focus();
     }
 
@@ -52,6 +54,7 @@ public sealed partial class MainWindow : Window
         if (!_ready || change.Property != WindowStateProperty)
             return;
 
+        RemoveNativeFrameHighlight();
         var maximized = WindowState == WindowState.Maximized;
         var label = maximized ? "Återställ fönsterstorlek" : "Maximera";
         ToolTip.SetTip(MaximizeButton, label);
@@ -78,9 +81,7 @@ public sealed partial class MainWindow : Window
         SsidCount.Text = $"{byteCount} / {SsidLimit}";
         SsidError.IsVisible = invalidName;
         PasswordField.IsVisible = !isOpen;
-        PrivacyText.Text = isOpen
-            ? "Den som har QR-koden kan se nätverkets namn."
-            : "Den som har QR-koden kan läsa nätverkets lösenord.";
+        PrivacyText.IsVisible = !isOpen;
 
         if (invalidName)
         {
@@ -127,16 +128,10 @@ public sealed partial class MainWindow : Window
         Placeholder.IsVisible = image is null;
         PreviewArea.Classes.Set("has-code", image is not null);
         oldPreview?.Dispose();
-        UpdateSaveControls();
+        UpdateSaveButton();
     }
 
-    private void UpdateSaveControls()
-    {
-        var canSave = _png is not null && !_saving;
-        SaveButton.IsEnabled = canSave;
-        ShortcutSaveButton.IsEnabled = canSave;
-        MenuSave.IsEnabled = canSave;
-    }
+    private void UpdateSaveButton() => SaveButton.IsEnabled = _png is not null && !_saving;
 
     private void HandleShortcut(object? sender, KeyEventArgs e)
     {
@@ -204,7 +199,7 @@ public sealed partial class MainWindow : Window
         var ssid = SsidInput.Text ?? "";
         var name = new string(ssid.Select(character => invalidCharacters.Contains(character) ? '_' : character).ToArray()).Trim();
         _saving = true;
-        UpdateSaveControls();
+        UpdateSaveButton();
 
         try
         {
@@ -234,7 +229,7 @@ public sealed partial class MainWindow : Window
         finally
         {
             _saving = false;
-            UpdateSaveControls();
+            UpdateSaveButton();
         }
     }
 
@@ -248,6 +243,38 @@ public sealed partial class MainWindow : Window
         else
             BeginMoveDrag(e);
     }
+
+    private void RemoveNativeFrameHighlight()
+    {
+        if (!OperatingSystem.IsWindows() || TryGetPlatformHandle() is not { HandleDescriptor: "HWND" } window)
+            return;
+
+        // Avalonia's BorderOnly mode extends the Windows frame one pixel into the client area.
+        var margins = new FrameMargins();
+        DwmExtendFrameIntoClientArea(window.Handle, in margins);
+
+        if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000))
+        {
+            const int borderColorAttribute = 34;
+            var noBorderColor = 0xFFFFFFFEu;
+            DwmSetWindowAttribute(window.Handle, borderColorAttribute, in noBorderColor, sizeof(uint));
+        }
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct FrameMargins
+    {
+        public int Left;
+        public int Right;
+        public int Top;
+        public int Bottom;
+    }
+
+    [DllImport("dwmapi.dll", ExactSpelling = true)]
+    private static extern int DwmExtendFrameIntoClientArea(IntPtr window, in FrameMargins margins);
+
+    [DllImport("dwmapi.dll", ExactSpelling = true)]
+    private static extern int DwmSetWindowAttribute(IntPtr window, int attribute, in uint value, int size);
 
     private void ToggleMaximized(object? sender, RoutedEventArgs e) =>
         WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;

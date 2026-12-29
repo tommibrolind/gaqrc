@@ -3,7 +3,7 @@
              x:Class="Gaqrc.App.App"
              RequestedThemeVariant="Light">
   <Application.Resources>
-    <SolidColorBrush x:Key="Face" Color="#D3D1C9" />
+    <SolidColorBrush x:Key="Face" Color="#E2E0D9" />
     <SolidColorBrush x:Key="Paper" Color="#F9F8F2" />
     <SolidColorBrush x:Key="Navy" Color="#10175D" />
     <SolidColorBrush x:Key="Ink" Color="#1B1B20" />
@@ -11,6 +11,7 @@
     <SolidColorBrush x:Key="LightEdge" Color="#FFFEF6" />
     <SolidColorBrush x:Key="Shade" Color="#8D8A82" />
     <SolidColorBrush x:Key="DarkEdge" Color="#403F40" />
+    <SolidColorBrush x:Key="SoftEdge" Color="#BCB9B0" />
     <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#10175D" />
     <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#686570" />
   </Application.Resources>
@@ -25,31 +26,23 @@
       <Setter Property="FontSize" Value="14" />
     </Style>
 
-    <Style Selector="Border.recessed">
-      <Setter Property="BorderThickness" Value="1,1,0,0" />
-      <Setter Property="BorderBrush" Value="{StaticResource DarkEdge}" />
+    <Style Selector="Border.preview">
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BorderBrush" Value="{StaticResource SoftEdge}" />
       <Setter Property="Background" Value="{StaticResource Paper}" />
     </Style>
-    <Style Selector="Border.recessed.has-code">
+    <Style Selector="Border.preview.has-code">
       <Setter Property="Background" Value="White" />
     </Style>
 
-    <Style Selector="Border.panel">
-      <Setter Property="BorderBrush" Value="{StaticResource Shade}" />
-      <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="Margin" Value="0,8,1,1" />
-      <Setter Property="BoxShadow" Value="1 1 0 #FFFEF6, inset 1 1 0 #FFFEF6" />
-      <Setter Property="Padding" Value="16,22,16,16" />
-    </Style>
-    <Style Selector="TextBlock.legend">
-      <Setter Property="HorizontalAlignment" Value="Left" />
-      <Setter Property="VerticalAlignment" Value="Top" />
-      <Setter Property="Margin" Value="16,0,0,0" />
-      <Setter Property="Padding" Value="7,0" />
-      <Setter Property="Background" Value="{StaticResource Face}" />
+    <Style Selector="TextBlock.section">
       <Setter Property="Foreground" Value="{StaticResource Navy}" />
       <Setter Property="FontWeight" Value="Bold" />
-      <Setter Property="IsHitTestVisible" Value="False" />
+      <Setter Property="FontSize" Value="19" />
+    </Style>
+    <Style Selector="TextBlock.hint">
+      <Setter Property="Foreground" Value="{StaticResource Muted}" />
+      <Setter Property="FontSize" Value="12" />
     </Style>
 
     <Style Selector="TextBox.retro, ComboBox.retro">
@@ -115,17 +108,24 @@
     <Style Selector="Button.shortcut">
       <Setter Property="FontSize" Value="12" />
       <Setter Property="MinHeight" Value="25" />
-      <Setter Property="Padding" Value="8,2" />
+      <Setter Property="Padding" Value="5,1" />
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.shortcut /template/ Border#OuterEdge, Button.shortcut /template/ Border#LightBevel, Button.shortcut /template/ Border#DarkBevel">
+      <Setter Property="BorderThickness" Value="0" />
     </Style>
     <Style Selector="Button.export:not(:disabled)">
-      <Setter Property="Background" Value="#DCE5DD" />
+      <Setter Property="Background" Value="{StaticResource Navy}" />
+      <Setter Property="Foreground" Value="White" />
     </Style>
-
-    <Style Selector="Border.status-cell">
-      <Setter Property="BorderBrush" Value="{StaticResource Shade}" />
-      <Setter Property="BorderThickness" Value="1,1,0,0" />
-      <Setter Property="BoxShadow" Value="inset -1 -1 0 #FFFEF6" />
-      <Setter Property="Padding" Value="8,4" />
+    <Style Selector="Button.export:not(:disabled) /template/ Border#LightBevel">
+      <Setter Property="BorderBrush" Value="#6970A3" />
+    </Style>
+    <Style Selector="Button.export:not(:disabled):pointerover /template/ Border#OuterEdge">
+      <Setter Property="Background" Value="#28346E" />
+    </Style>
+    <Style Selector="Button.export:not(:disabled):focus-visible /template/ Border#FocusFrame">
+      <Setter Property="BorderBrush" Value="White" />
     </Style>
   </Application.Styles>
 </Application>
