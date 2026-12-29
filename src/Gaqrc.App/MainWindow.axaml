@@ -1,0 +1,173 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Gaqrc.App.MainWindow"
+        Title="gaqrc – Generate A QR-Code" Icon="avares://gaqrc/Assets/gaqrc.png"
+        Width="864" Height="646" MinWidth="570" MinHeight="440"
+        WindowStartupLocation="CenterScreen" SystemDecorations="BorderOnly">
+  <Border BorderBrush="{StaticResource DarkEdge}" BorderThickness="1" Padding="3">
+    <Grid RowDefinitions="32,32,*,Auto,26">
+      <Grid Grid.Row="0" Background="{StaticResource Navy}" ColumnDefinitions="*,Auto">
+        <Border Grid.Column="0" Background="Transparent" Padding="7,0" PointerPressed="DragTitleBar">
+          <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+            <Border Background="{StaticResource LightEdge}" Padding="1">
+              <Image Source="avares://gaqrc/Assets/gaqrc.png" Width="16" Height="16"
+                     RenderOptions.BitmapInterpolationMode="None" />
+            </Border>
+            <TextBlock Text="gaqrc – Generate A QR-Code" Foreground="White" FontWeight="Bold"
+                       FontSize="13" VerticalAlignment="Center" />
+          </StackPanel>
+        </Border>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="3" Margin="0,0,5,0" VerticalAlignment="Center">
+          <Button Classes="retro caption" AutomationProperties.Name="Minimera" ToolTip.Tip="Minimera" Click="MinimizeWindow">
+            <PathIcon Width="11" Height="11" Data="M 0,8 H 11 V 10 H 0 Z" />
+          </Button>
+          <Button x:Name="MaximizeButton" Classes="retro caption" AutomationProperties.Name="Maximera"
+                  ToolTip.Tip="Maximera" Click="ToggleMaximized">
+            <PathIcon x:Name="MaximizeIcon" Width="11" Height="10" Data="M 0,0 H 11 V 10 H 0 Z M 1,2 V 9 H 10 V 2 Z" />
+          </Button>
+          <Button Classes="retro caption" AutomationProperties.Name="Stäng" ToolTip.Tip="Stäng" Click="CloseWindow">
+            <PathIcon Width="11" Height="11" Data="M 0,1 L 1,0 L 5.5,4.5 L 10,0 L 11,1 L 6.5,5.5 L 11,10 L 10,11 L 5.5,6.5 L 1,11 L 0,10 L 4.5,5.5 Z" />
+          </Button>
+        </StackPanel>
+      </Grid>
+
+      <Border Grid.Row="1" BorderBrush="{StaticResource Shade}" BorderThickness="0,0,0,1"
+              BoxShadow="0 1 0 #FFFEF6">
+        <Menu Padding="6,0" Background="{StaticResource Face}">
+          <MenuItem Header="_Arkiv">
+            <MenuItem x:Name="MenuSave" Header="_Spara som PNG…" InputGesture="Ctrl+O" Click="SavePng" IsEnabled="False" />
+            <MenuItem Header="_Rensa fälten" Click="ClearFields" />
+            <Separator />
+            <MenuItem Header="_Stäng" InputGesture="Ctrl+X" Click="CloseWindow" />
+          </MenuItem>
+          <MenuItem Header="_Hjälp">
+            <MenuItem Header="_Om gaqrc" InputGesture="Ctrl+G" Click="ShowHelp" />
+          </MenuItem>
+        </Menu>
+      </Border>
+
+      <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="17" Margin="26,23,26,17" MaxWidth="1050">
+          <StackPanel Orientation="Horizontal" Spacing="15" Margin="0,0,0,4">
+            <Border Width="56" Height="56" Background="#E7E5D9" BorderBrush="{StaticResource Shade}" BorderThickness="1"
+                    BoxShadow="inset 1 1 0 #FFFEF6, inset -1 -1 0 #B1AEA2">
+              <Image Source="avares://gaqrc/Assets/gaqrc.png" Width="38" Height="38"
+                     RenderOptions.BitmapInterpolationMode="None" />
+            </Border>
+            <StackPanel Spacing="3" VerticalAlignment="Center">
+              <TextBlock Text="Wi-Fi till QR-kod" FontSize="31" FontWeight="Bold" Foreground="{StaticResource Navy}" />
+              <TextBlock Text="Dela ditt Wi-Fi utan att skriva in lösenordet på mobilen." Foreground="{StaticResource Muted}" />
+            </StackPanel>
+          </StackPanel>
+
+          <Grid ColumnDefinitions="1.06*,16,*">
+            <Grid Grid.Column="0">
+              <Border Classes="panel">
+                <Grid RowDefinitions="*,Auto">
+                  <StackPanel Spacing="13" Margin="0,0,0,12">
+                    <StackPanel Spacing="5">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="Nätverksnamn (SSID)" FontWeight="Bold" />
+                        <TextBlock x:Name="SsidCount" Grid.Column="1" Text="0 / 32" FontSize="12"
+                                   VerticalAlignment="Center" Foreground="{StaticResource Muted}" ToolTip.Tip="Antal byte" />
+                      </Grid>
+                      <TextBox x:Name="SsidInput" Classes="retro" Watermark="T.ex. Mitt gästnät"
+                               AutomationProperties.Name="Nätverksnamn (SSID)" TextChanged="NetworkChanged" />
+                      <TextBlock x:Name="SsidError" IsVisible="False" Text="Nätverksnamnet får vara högst 32 byte."
+                                 FontSize="12" TextWrapping="Wrap" Foreground="#842420" />
+                    </StackPanel>
+
+                    <StackPanel x:Name="PasswordField" Spacing="5">
+                      <TextBlock Text="Lösenord" FontWeight="Bold" />
+                      <Grid ColumnDefinitions="*,6,64">
+                        <TextBox x:Name="PasswordInput" Classes="retro" PasswordChar="●" Watermark="Ange lösenordet"
+                                 AutomationProperties.Name="Lösenord" TextChanged="NetworkChanged" />
+                        <Button x:Name="RevealButton" Grid.Column="2" Classes="retro" HorizontalAlignment="Stretch"
+                                Content="Visa" AutomationProperties.Name="Visa lösenordet" Click="TogglePassword" />
+                      </Grid>
+                    </StackPanel>
+
+                    <StackPanel Spacing="5">
+                      <TextBlock Text="Säkerhetstyp" FontWeight="Bold" />
+                      <ComboBox x:Name="SecurityInput" Classes="retro" SelectedIndex="0" AutomationProperties.Name="Säkerhetstyp"
+                                SelectionChanged="NetworkChanged">
+                        <ComboBoxItem>WPA / WPA2 Personal</ComboBoxItem>
+                        <ComboBoxItem>Öppet nätverk</ComboBoxItem>
+                      </ComboBox>
+                    </StackPanel>
+
+                    <CheckBox x:Name="HiddenInput" Classes="retro" Content="Dolt nätverk" IsCheckedChanged="NetworkChanged" />
+                  </StackPanel>
+
+                  <Border Grid.Row="1" Background="#E3E0D4" BorderBrush="#A6A296" BorderThickness="1" Padding="8,7">
+                    <Grid ColumnDefinitions="16,8,*">
+                      <Border Width="16" Height="16" BorderBrush="{StaticResource Navy}" BorderThickness="1"
+                              VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw">
+                        <TextBlock Text="i" FontFamily="Georgia" FontWeight="Bold" FontSize="11" Foreground="{StaticResource Navy}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                      </Border>
+                      <TextBlock x:Name="PrivacyText" Grid.Column="2" FontSize="12" Foreground="{StaticResource Muted}"
+                                 VerticalAlignment="Center" TextWrapping="Wrap"
+                                 Text="Den som har QR-koden kan läsa nätverkets lösenord." />
+                    </Grid>
+                  </Border>
+                </Grid>
+              </Border>
+              <TextBlock Classes="legend" Text="Nätverksinställningar" />
+            </Grid>
+
+            <Grid Grid.Column="2">
+              <Border Classes="panel">
+                <StackPanel Spacing="9">
+                  <Border x:Name="PreviewArea" Classes="recessed" Height="258">
+                    <Grid Margin="5">
+                      <StackPanel x:Name="Placeholder" Spacing="5" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Image Source="avares://gaqrc/Assets/preview.png" Width="129" Height="129" Margin="0,0,0,9"
+                               RenderOptions.BitmapInterpolationMode="None" />
+                        <TextBlock x:Name="PreviewMessage" Text="Ingen QR-kod ännu" FontWeight="Bold"
+                                   Foreground="{StaticResource Navy}" TextAlignment="Center" TextWrapping="Wrap" />
+                        <TextBlock x:Name="PreviewDetail" Text="Ange nätverksnamn och lösenord." TextAlignment="Center"
+                                   Foreground="{StaticResource Muted}" FontSize="12" TextWrapping="Wrap" />
+                      </StackPanel>
+                      <Image x:Name="QrImage" MaxWidth="246" MaxHeight="246" Stretch="Uniform" IsVisible="False"
+                             AutomationProperties.Name="Wi-Fi-QR-kod" RenderOptions.BitmapInterpolationMode="None" />
+                    </Grid>
+                  </Border>
+                  <TextBlock Text="Skanna med kameran på Android eller iPhone." TextAlignment="Center" TextWrapping="Wrap"
+                             Foreground="{StaticResource Muted}" FontSize="12" />
+                </StackPanel>
+              </Border>
+              <TextBlock Classes="legend" Text="Förhandsvisning" />
+            </Grid>
+          </Grid>
+
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <Button Classes="retro" MinWidth="96" Content="Rensa" Click="ClearFields" />
+            <Button x:Name="SaveButton" Grid.Column="2" Classes="retro export" MinWidth="160" FontWeight="Bold"
+                    Content="Spara som PNG…" IsEnabled="False" Click="SavePng" />
+          </Grid>
+        </StackPanel>
+      </ScrollViewer>
+
+      <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="4" Margin="0,0,0,4" AutomationProperties.Name="Kortkommandon">
+        <Button Classes="retro shortcut" Content="^G Hjälp" AutomationProperties.Name="Hjälp, Ctrl+G" Click="ShowHelp" />
+        <Button x:Name="ShortcutSaveButton" Classes="retro shortcut" Content="^O Spara PNG…" AutomationProperties.Name="Spara som PNG, Ctrl+O"
+                Click="SavePng" IsEnabled="False" />
+        <Button Classes="retro shortcut" Content="^X Stäng" AutomationProperties.Name="Stäng, Ctrl+X" Click="CloseWindow" />
+      </StackPanel>
+
+      <Grid Grid.Row="4" ColumnDefinitions="*,4,Auto">
+        <Border Classes="status-cell">
+          <TextBlock x:Name="StatusText" Text="Väntar på nätverksuppgifter" TextTrimming="CharacterEllipsis" FontSize="12"
+                     AutomationProperties.LiveSetting="Polite" VerticalAlignment="Center" />
+        </Border>
+        <Border Grid.Column="2" Classes="status-cell">
+          <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+            <Border Width="8" Height="8" Background="#4C9A76" BorderBrush="#215753" BorderThickness="1" />
+            <TextBlock Text="Bearbetas lokalt" FontSize="12" />
+          </StackPanel>
+        </Border>
+      </Grid>
+    </Grid>
+  </Border>
+</Window>

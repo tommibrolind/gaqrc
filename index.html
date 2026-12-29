@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="sv">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; form-action 'none'; base-uri 'none'">
+    <title>gaqrc – Generate A QR-Code</title>
+    <link rel="stylesheet" href="styles.css">
+    <script defer src="vendor/qrcodegen.js"></script>
+    <script defer src="app.js"></script>
+</head>
+<body>
+    <main class="desktop">
+        <button class="desktop-shortcut" id="shortcut" type="button" aria-label="Öppna gaqrc">
+            <span class="shortcut-icon"><canvas data-art="app" width="19" height="19" aria-hidden="true"></canvas></span>
+            <span class="shortcut-label">gaqrc</span>
+        </button>
+
+        <section class="window" id="app-window" aria-labelledby="window-title">
+            <header class="title-bar">
+                <span class="title-icon"><canvas data-art="app" width="19" height="19" aria-hidden="true"></canvas></span>
+                <span id="window-title">gaqrc – Generate A QR-Code</span>
+                <div class="window-controls">
+                    <button class="raised window-button" id="minimize" type="button" title="Minimera" aria-label="Minimera"><span class="window-glyph minimize" aria-hidden="true"></span></button>
+                    <button class="raised window-button" id="maximize" type="button" title="Maximera" aria-label="Maximera"><span class="window-glyph maximize" aria-hidden="true"></span></button>
+                    <button class="raised window-button" id="close" type="button" title="Stäng" aria-label="Stäng"><span class="window-glyph close" aria-hidden="true"></span></button>
+                </div>
+            </header>
+
+            <nav class="menu-bar" aria-label="Programmeny">
+                <div class="menu-item">
+                    <button class="menu-toggle" id="file-toggle" type="button" aria-expanded="false" aria-controls="file-menu"><u>A</u>rkiv</button>
+                    <div class="menu-popup raised" id="file-menu" hidden>
+                        <button id="menu-save" type="button" disabled>Spara som PNG…</button>
+                        <button id="menu-clear" type="button">Rensa fälten</button>
+                        <hr>
+                        <button id="menu-close" type="button">Stäng</button>
+                    </div>
+                </div>
+                <div class="menu-item">
+                    <button class="menu-toggle" id="help-toggle" type="button" aria-expanded="false" aria-controls="help-menu"><u>H</u>jälp</button>
+                    <div class="menu-popup raised" id="help-menu" hidden>
+                        <button id="show-help" type="button">Om gaqrc</button>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="workspace">
+                <div class="intro">
+                    <div class="app-icon" aria-hidden="true"><canvas data-art="app" width="19" height="19"></canvas></div>
+                    <div>
+                        <h1>Wi-Fi till QR-kod</h1>
+                        <p>Dela ditt Wi-Fi utan att skriva in lösenordet på mobilen.</p>
+                    </div>
+                </div>
+
+                <div class="panels">
+                    <form id="network-form" autocomplete="off" novalidate>
+                        <fieldset class="panel network-panel">
+                            <legend>Nätverksinställningar</legend>
+                            <div class="network-fields">
+                                <div class="field">
+                                    <div class="field-label">
+                                        <label for="ssid">Nätverksnamn (SSID)</label>
+                                        <span id="ssid-count" title="Antal byte">0 / 32</span>
+                                    </div>
+                                    <input class="inset" id="ssid" type="text" placeholder="T.ex. Mitt gästnät" aria-describedby="ssid-error" autocapitalize="off" spellcheck="false" required>
+                                    <p class="field-error" id="ssid-error" hidden>Nätverksnamnet får vara högst 32 byte.</p>
+                                </div>
+
+                                <div class="field" id="password-field">
+                                    <label for="password">Lösenord</label>
+                                    <div class="password-row">
+                                        <input class="inset" id="password" type="password" placeholder="Ange lösenordet" autocapitalize="off" spellcheck="false" required>
+                                        <button class="raised" id="toggle-password" type="button" aria-controls="password">Visa</button>
+                                    </div>
+                                </div>
+
+                                <div class="field">
+                                    <label for="security">Säkerhetstyp</label>
+                                    <div class="select-wrap">
+                                        <select class="inset" id="security">
+                                            <option value="WPA">WPA / WPA2 Personal</option>
+                                            <option value="nopass">Öppet nätverk</option>
+                                        </select>
+                                        <span class="raised select-arrow" aria-hidden="true"></span>
+                                    </div>
+                                </div>
+
+                                <label class="check-label" for="hidden-network">
+                                    <input class="inset" id="hidden-network" type="checkbox">
+                                    Dolt nätverk
+                                </label>
+                            </div>
+
+                            <aside class="privacy-note">
+                                <span class="info-icon" aria-hidden="true">i</span>
+                                <span id="privacy-text">Den som har QR-koden kan läsa nätverkets lösenord.</span>
+                            </aside>
+                        </fieldset>
+                    </form>
+
+                    <fieldset class="panel preview-panel">
+                        <legend>Förhandsvisning</legend>
+                        <div class="qr-display inset" id="qr-display">
+                            <div class="placeholder" id="placeholder">
+                                <div class="scan-guide" aria-hidden="true"><canvas data-art="preview" width="29" height="29"></canvas></div>
+                                <p id="preview-message">Ingen QR-kod ännu</p>
+                                <p id="preview-detail">Ange nätverksnamn och lösenord.</p>
+                            </div>
+                            <canvas id="qr-code" role="img" aria-label="Wi-Fi-QR-kod" hidden></canvas>
+                        </div>
+                        <p class="scan-instruction">Skanna med kameran på Android eller iPhone.</p>
+                    </fieldset>
+                </div>
+
+                <div class="actions">
+                    <button class="raised action-button" id="clear" type="button"><canvas data-art="erase" width="16" height="16" aria-hidden="true"></canvas>Rensa</button>
+                    <button class="raised action-button save-button" id="save" type="button" disabled><canvas data-art="save" width="16" height="16" aria-hidden="true"></canvas>Spara som PNG…</button>
+                </div>
+            </div>
+
+            <footer class="status-bar">
+                <span class="status-field" id="status" role="status">Väntar på nätverksuppgifter</span>
+                <span class="status-field local-status"><span aria-hidden="true"></span>Bearbetas lokalt</span>
+            </footer>
+        </section>
+
+        <dialog class="window help-dialog" id="help-dialog" aria-labelledby="help-title">
+            <div class="title-bar" id="help-title">Om gaqrc</div>
+            <div class="dialog-body">
+                <p><strong>gaqrc – Generate A QR-Code</strong></p>
+                <p>Fyll i nätverksnamnet och lösenordet. Rikta mobilens kamera mot QR-koden och tryck på förslaget att ansluta. På vissa Android-mobiler finns en QR-läsare i Wi-Fi-inställningarna.</p>
+                <p>Välj <strong>Spara som PNG…</strong> om du vill dela eller skriva ut bilden.</p>
+                <form method="dialog"><button class="raised action-button" type="submit" autofocus>OK</button></form>
+            </div>
+        </dialog>
+    </main>
+</body>
+</html>
